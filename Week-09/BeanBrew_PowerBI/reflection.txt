@@ -1,0 +1,19 @@
+1. Dana asked you to clean the data in Power Query instead of fixing the Excel file by hand. Explain why, using the words Applied Steps and Refresh.
+
+Every change I make in power query is saved as an applied step. When new data comes in I can just hit refresh and all the steps run again automatically.
+
+2. In Task 3.3 you replaced comp with 0. What would have happened to items sold and revenue if you had removed those rows instead? Which is more honest, and why?
+
+If i had removed the rows it would make items sold too low, but revenue would stay the same since comp drinks were free. Replacing with 0 is more honest because the drinks were given out.
+
+3. In Task 4.2 the OrderID card first showed millions. Why? Why is Count (Distinct) right for orders, when Count is not?
+
+Power BI added up all the order numbers. Count counts every line (861), but Count (Distinct) counts each order once, giving the real total of 560.
+
+4. Why did the months sort Apr, Feb, Jan... in Task 4.3? What does Sort by column do, and why did you need the MonthNo column from Task 3.5?
+
+Since month names are text, they sorted alphabetically. Sort by column uses MonthNo to put the months in calendar order.
+
+5. When you clicked Hot Coffee in Task 4.4, the revenue card changed even though Category is in the Products table and LineTotal is in Sales. Explain how, using the word relationship.
+
+Products and Sales are connected by a relationship through ProductID. Clicking hot coffee sends the filter through that relationship to sales, so only hot coffee revenue shows.
