@@ -1,0 +1,128 @@
+
+Task 1.1
+Look at Figure 2. In your reflection file, copy the four kinds of calculation and, for each, write the menu path that creates it.
+
+Calculated column    Table tools › New column
+Measure              Table tools › New measure
+Calculated table     Table tools › New table (or Modeling › New table)
+Row filter           Modeling › Manage roles
+
+
+Task 1.2
+Predict, then run. Which of formulas 2, 3 and 5 will work, and which will show an error? Write "works" or "error" for each, with your reason, before you press Enter.
+
+Formula 2: error. Order Detail has a space, so it needs single quotes.
+Formula 3: works. Names aren't case-sensitive.
+Formula 5 (company = 1): error. Customers already has a column called Company.
+
+
+Task 1.3
+Predict, then run. Work out A to G on paper first, using the order in Figure 3. Write all seven answers in your reflection file.
+
+A 13   
+B 12   
+C -4   
+D 4   
+E Q2   
+F False   
+G True
+
+For each one you got wrong, write which operator DAX did first.
+C: ^ runs before the minus sign, so it's -(2^2).
+
+Task 1.4
+Predict, then run. Predict each of the seven values in Types Lab, and say whether it is a number, text, a date or true/false.
+
+True plus 2       3 (number)
+Text plus number  24 (number)
+Number joined     1212 (text)
+Next day          7/5/2026 (date)
+Day number        46207 (number)
+Blank plus 5      5 (number)
+Is it blank       True (true/false)
+
+What does day 1 tell you about how dates are stored?
+Dates are stored as a count of days, with 31 Dec 1899 as day 1.
+
+Task 1.5
+For each, copy into your reflection file its syntax, its category and what it returns.
+
+Function        Syntax                                                       Category                     Returns
+DATEDIFF        DATEDIFF(<Date1>, <Date2>, <Interval>)                       Date and time                A whole number
+SWITCH          SWITCH(<Expression>, <Value>, <Result>[, ...][, <Else>])     Logical                      One value of any type
+COUNTBLANK      COUNTBLANK(<Column>)                                         Statistical                  A whole number
+RELATEDTABLE    RELATEDTABLE(<Table>)                                        Relationship (also Filter)   A table
+
+In your reflection file, number the five steps in the order DAX evaluates them, from the inside out (2.A.18).
+
+1. Price × Quantity for each row
+2. SUMX adds them up
+3. COUNTROWS counts the rows
+4. DIVIDE divides 2 by 3
+5. ROUND rounds to 2 decimals
+
+Format it the same way (one argument per line), then count the arguments of SUMX and FILTER. Write down what is wrong with it.
+
+= SUMX (
+    FILTER (
+        VALUES ( 'Date'[Year] ),
+        IF (
+            'Date'[Year] >= 2000,
+            [Sales Amount] * 100,
+            [Sales Amount] * 90
+        )
+    )
+)
+
+SUMX: 1 argument. FILTER: 2 arguments.
+1. SUMX only has one argument. It needs a table and an expression.
+2. FILTER's IF returns a number, not a true/false test.
+
+Task 2.2
+Predict, then run. With the wrong formula, what will order 5001 line 2 show? And what will the correct formula show for a line whose Discount Pct is empty?
+
+Wrong formula: 167.35. Empty discount: full price (Price × Quantity).
+
+Task 3.3
+Predict, then run. Will the Total row show the sum of the cells above it, or something else? Will July appear as a column?
+
+Yes net sales totals equal the sum of the cells. No july column, because no orders were placed in July.
+
+Task 3.5
+Predict, then run. Write down roughly what the Sum card and the Average card will show, and whether the Average will match the measure's 97.79%.
+
+Sum: about 29,830%. Average: about 98%. It won't match 97.79%.
+
+Item Dana asked for                                   Column or measure?   Reason
+Contact Name for each customer                        Column               One value per row
+Late % by store and month                             Measure              A ratio that changes with filters
+Shipped Late, to use in a slicer                      Column               Slicers need a column
+% of full list price collected                        Measure              A ratio of totals
+Category name on each product                         Column               One value per row
+Average Days to Ship for whichever store is clicked   Measure              Changes with what's clicked
+
+Tell Dana in one sentence why Sam's 29,830% is wrong, and why the answer is 97.79%.
+
+Sam added up 304 row percentages, while 97.79% divides total actual sales by total list price.
+
+Reflection questions
+
+1. In Task 1.3, C gave -4 and D gave 4. Explain why, and give one rule you will follow so that a formula never surprises you like that (2.A.9–2.A.10).
+
+^ runs before the minus sign, so C is -(2^2) = -4, and D's parentheses make it (-2)^2 = 4. A rule i will follow is  use parentheses whenever the order matters.
+
+2. In Task 2.2, empty Discount Pct cells did not break Net Sale. Explain what BLANK did in 1 - BLANK(), and name one situation where treating blank as 0 could give a misleading answer (2.A.12).
+
+BLANK acted like 0, so 1 - BLANK() = 1 and the line kept its full price. It's misleading when blank means "unknown".
+
+3. Using Tasks 2.3 to 2.5, explain row context. Why did the Units column fail at first, and why did RELATED fail from Subcategories (2.B.3–2.B.5)?
+
+Row context means a column is calculated one row at a time. The units failed because one order has many detail rows, so there's no single value. RELATED failed because from subcategories there are many products, not one. RELATEDTABLE fixes both.
+
+4. Finance and operations disagree about June sales. Use your Task 2.6 table to explain why both are right, and how USERELATIONSHIP lets one model show both (2.B.6).
+
+By order date June is 24,687.95, and by ship date it's 25,467.95. Both are right, they are just dated differently. USERELATIONSHIP switches on the inactive ship date relationship for one measure, so both show side by side.
+
+5. Sam thinks calculated columns are easier, so he wants to use them for everything. Using Task 3.5, explain when he is right and when he is wrong (2.C.6).
+
+He right for row values you filter or slice on, like Shipped Late or Category. He's wrong for ratios and percentages: summing Pct of List gave 29,830%, while the measure correctly gives 97.79%.

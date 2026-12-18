@@ -1,0 +1,169 @@
+WK10 Exercise 1 · Bean & Brew: Behind the Clicks with M
+Brandon Silverio
+
+Task 1.1
+Copy all the code (Ctrl + A, Ctrl + C) into your reflection file.
+In your reflection file, mark: the word let, the four step names, the three commas that end steps, and the word in. Which step does the query return?
+
+let                                                          <-- let
+    Source = Csv.Document(File.Contents("C:\Users\robot\Downloads\BeanBrew_M\Pastry_Waste.csv"),[Delimiter=",", Columns=6, Encoding=1252, QuoteStyle=QuoteStyle.None]),   <-- step 1, comma 1
+    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),   <-- step 2, comma 2
+    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"date", type date}, {"store_code", type text}, {"item", type text}, {"baked", Int64.Type}, {"sold", Int64.Type}, {"unit_cost", type number}}),   <-- step 3, comma 3
+    #"Added Custom" = Table.AddColumn(#"Changed Type", "wasted", each [baked] - [sold])   <-- step 4
+in                                                           <-- in
+    #"Added Custom"
+
+Returns: #"Added Custom"
+
+
+Task 1.2
+Write one sentence in your reflection file: when does a step name need #"…"?
+
+When the name has a space or a special character.
+
+
+Task 1.4
+Predict, then run. With the comma after Baked = 48 missing, what will the Advanced Editor say when you click Done?
+
+A syntax error: Token Comma expected, pointing at line 4.
+
+
+Task 1.5
+Predict, then run. Will WasteCalc_Reversed return 26.25, an error, or something else? And what will Applied Steps look like?
+
+Still 26.25. Applied Steps lists the steps in the new order, with the final answer showing on the first step.
+
+
+Task 2.1
+In your reflection file, write the type of each field from the list in Figure 2: Number, Text, Logical, Null, Date, Time, DateTime or Duration.
+
+Answer       Number
+SameAnswer   Number
+StoreName    Text
+IsOpen       Logical
+Nothing      Null
+Opened       Date
+OpensAt      Time
+FirstOrder   DateTime
+Shift        Duration
+Hex          Number
+Science      Number
+CodeIsText   Logical
+CodeIsNum    Logical
+
+Task 2.2
+Predict, then run. The list has three stores. What will Stores{3} return?
+
+An error, because positions start at 0, so the last store is {2}.
+
+
+Task 2.3
+Predict, then run. Total adds Sales[FirstHalf] and Sales[SecondHalf]. Read the Sales record carefully. What will Total show?
+
+An error. The field is spelled SecondresHalf, so SecondHalf is not found. After fixing it, total is 2100.
+
+
+Task 2.4
+Predict, then run. The table has two column names. How many values does the first inner list give it? What will happen?
+
+Three values for two columns, so it errors out.
+
+Task 2.5
+Look up Text.PadStart in the Power Query M function reference (1.B.9). Write down what each of its three arguments does.
+
+1. text: the text to pad
+2. count: the total length to pad it to
+3. character: the character to pad with 
+
+Task 2.6
+Predict, then run. Unused raises an error. Will LazyLab return 42 or an error? And what will FromRecord and FromList return?
+
+LazyLab returns 42. FromRecord 5, FromList 3.
+
+In your reflection file, copy this table and mark each function Deterministic or Non-deterministic (1.B.11).
+
+Function                        What it does                                  Deterministic?
+List.Sum({41, 38, 50})          Adds three numbers                            Deterministic
+Table.RemoveColumns(…)          Removes a column from a table                 Deterministic
+DateTime.LocalNow()             Returns the current date and time             Non-deterministic
+Number.Random()                 Returns a random number between 0 and 1       Non-deterministic
+Sql.Database("server", "db")    Reads data from a database                    Non-deterministic
+Text.Upper("seaport")           Changes text to capitals                      Deterministic
+
+
+Task 2.7
+Before typing anything, write your prediction for each of the ten fields A to J below.
+
+A 14   B 20   C 3   D 47.15   E 0.146   F Seaport   G FALSE   H TRUE   I TRUE   J Units: 41
+
+Predict, then run. Fields D and E use the first tray of the week: 48 baked, 41 sold. Which one is the waste share, and why is the other one so big?
+
+E is the waste share (14.6%). D divides before it subtracts, so it's 48 − 0.854 ≈ 47.15.
+
+
+Task 3.2
+Predict, then run. Sam's version of the waste % column is below. What will the first row (BB, Croissant, 41 baked, 38 sold) show?
+
+About 40.07 (4007.32%), because division happens before subtraction.
+
+Full PastryWaste code from the Advanced Editor:
+
+/* PastryWaste: Bean & Brew daily pastry waste, week of 2 March 2026
+   Written by: Brandon Silverio   Source: Pastry_Waste.csv */
+let
+    // Waste above this share of the bake is flagged RED (Dana: 15%)
+    WasteLimit = 0.15,
+
+    // 1. Read the file and type the columns (written by the GUI in Task 1.1)
+    Source = Csv.Document(
+        File.Contents("C:\Users\robot\Downloads\BeanBrew_M\Pastry_Waste.csv"),
+        [Delimiter = ",", Columns = 6, Encoding = 1252,
+         QuoteStyle = QuoteStyle.None]),
+    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+    Typed = Table.TransformColumnTypes(#"Promoted Headers", {{"date", type date},
+        {"store_code", type text}, {"item", type text}, {"baked", Int64.Type},
+        {"sold", Int64.Type}, {"unit_cost", type number}}),
+
+    // 2. Calculated columns: each row is _ ; [baked] is short for _[baked]
+    #"Added Wasted" = Table.AddColumn(Typed, "wasted",
+        each [baked] - [sold], Int64.Type),
+    #"Added Waste Pct" = Table.AddColumn(#"Added Wasted", "waste_pct",
+        each ([baked] - [sold]) / [baked], Percentage.Type),
+    #"Added Waste Cost" = Table.AddColumn(#"Added Waste Pct", "waste_cost",
+        each _[wasted] * _[unit_cost], Currency.Type),
+
+    // 3. Flag: if ... then ... else
+    #"Added Flag" = Table.AddColumn(#"Added Waste Cost", "waste_flag",
+        each if [waste_pct] > WasteLimit then "RED" else "GREEN", type text),
+
+    // 4. Challenge: three bands (uses the fnBand function query) and store names
+    #"Added Band" = Table.AddColumn(#"Added Flag", "waste_band",
+        each fnBand([waste_pct], 0.15, 0.10), type text),
+    StoreNames = [BB = "Back Bay", KS = "Kendall Square", SP = "Seaport"],
+    #"Added Store Name" = Table.AddColumn(#"Added Band", "store_name",
+        each Record.Field(StoreNames, [store_code]), type text)
+in
+    #"Added Store Name"
+
+
+Reflection questions
+
+1. The guide says M was designed for Excel power users, not programmers (1.A.2). Using Task 1.5, explain how M's evaluation is like a spreadsheet, and why you should still write steps in order.
+
+M works out which steps depend on which and calculates them in that order, so the reversed query still gave 26.25. But applied steps stops making sense, so write the steps in order to keep the query readable.
+
+2. In Task 2.3, what is the difference between Weeks{0} and Week1[Total]? When would you choose a list with positions over a let expression with names (1.B.14)?
+
+Weeks{0} grabs the first record by position. Week1[Total] grabs a field by name. i would choose a list when the order is what matters or there are many items.
+
+3. Explain lazy evaluation using LazyLab. Why could lazy evaluation hide a mistake in a step that nothing uses?
+
+M only evaluates what the result asks for. Nothing asked for unused, so its error never ran and LazyLab returned 42.
+
+4. Why is DateTime.LocalNow() non-deterministic, and how could that cause a surprise in a query that is refreshed every morning (1.B.11)?
+
+It returns a different value every time it runs. A query built on it like "last 7 days", gives different results on every refresh even though the data didn't change.
+
+5. Dana wants to change the waste limit in one place. Explain how the WasteLimit step does this, and why the comments you added will matter to the next person who opens the file.
+
+Every row's flag reads the WasteLimit step, so changing 0.15 there updates all of them. The comments explain what the limit and each step is for, so the next person doesn't have to guess.

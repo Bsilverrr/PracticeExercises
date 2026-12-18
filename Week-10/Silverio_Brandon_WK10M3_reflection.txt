@@ -1,0 +1,25 @@
+REFLECTION QUESTIONS 
+
+1. In Task 1.2, one column kept its colour when the theme changed. When is formatting a single visual the
+right choice, and when should you change the theme instead (3.A.24–3.A.25)?
+
+    Formatting a single visual is right when only that one should stand out, like seaport in orange. You should change the theme when every visual should match.
+
+2. Dana asks for “Q1 sales”. Using Task 2.2, explain why 70,636.00 and 49,501.80 are both possible
+answers, and which button gives each (3.B.2).
+   
+Go to the next level adds both years Q1 together (70,636.00). Expand all keeps the year, so 2026 Q1 shows on its own (49,501.80).
+
+3. Grouping (Task 3.2) and clustering (Task 3.4) both put customers into groups. Who decides the
+members in each case, and when would you use one over the other (3.C.3, 3.C.5)?
+   
+With grouping you pick the members and with clustering power BI finds them. You use grouping for categories you already know and clustering to find new patterns.
+
+4. Why can you bin Order Value but not Avg Order Value? U
+
+Order value is a column with a value on every row meaning it can be binned. Avg order value is a measure that was calculated and not stored on any row, so it can't.
+
+5. Dana wants the owners to “never lose the big picture”. Name three features from Part 4 that help, and
+say what each one does for the reader (3.D.1–3.D.5).
+
+Edit interactions keeps the total card fixed. Tooltips show extra detail on hover. Drill-through opens a customer's detail page with a back button.
